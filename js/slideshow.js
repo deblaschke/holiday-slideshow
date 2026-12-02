@@ -4,6 +4,8 @@ var MANUAL_SLIDESHOW = false;
 var SLIDESHOW_INTERVAL = 3000;
 // Indicates audio (true) or no audio (false) during slideshow
 var SLIDESHOW_AUDIO = false;
+// Indicates concert date (null indicates none)
+var SLIDESHOW_DATE = null;
 
 // Current slide index
 var slideIndex;
@@ -30,6 +32,10 @@ if ("URLSearchParams" in window) {
   urlParam = urlParams.get("audio");
   if (urlParam === "off") {
     SLIDESHOW_AUDIO = false;
+  }
+  urlParam = urlParams.get("date");
+  if (/^\d{6}$/.test(urlParam)) {
+    SLIDESHOW_DATE = urlParam;
   }
 }
 
@@ -110,6 +116,22 @@ function hidePlayButton() {
   document.getElementById("buttonPlayPause").style.display = "none";
 }
 
+// reduceSlideshow removes elements from slideshowElems that are not specified date
+function reduceSlideshow() {
+  // Start at end so that remove() does not affect index
+  for (var i = slideshowElems.length - 1; i > -1; i--) {
+    var path = slideshowElems[i].src;
+    var index = path.lastIndexOf("/");
+    if (index >= 0 && path.lastIndexOf(".jpg") > index) {
+      var file = path.substring(index + 1, path.lastIndexOf("."));
+      if (/^[0-9]{6}/.test(file) && (!file.startsWith(SLIDESHOW_DATE))) {
+        slideshowElems[i].remove();
+      }
+    }
+  }
+  SLIDESHOW_DATE = null;
+}
+
 // toggleFlow plays/pauses slideshow as result of user action (mouseclick or keystroke)
 // where elem is play/pause button
 function toggleFlow(elem) {
@@ -172,6 +194,9 @@ function changePic(n) {
 // showPic displays slide where n is change to slideIndex
 function showPic(n) {
   slideIndex += n;
+
+  // Reduce slideshow to specific date (one time only)
+  if (SLIDESHOW_DATE != null) reduceSlideshow();
 
   // Handle wrapping past end of slideshow
   if (slideIndex > slideshowElems.length) {slideIndex = 1}
