@@ -41,7 +41,7 @@ function getDescription(path) {
   // file is of format "yymmdd_picture-description" where yy is always two-digit year,
   //   mm is always two-digit month, and dd is always two-digit day
 
-  // Process valid paths (must have directory separator and .jpg/.gif extension)
+  // Process valid paths (must have directory separator and .jpg extension)
   path = decodeURI(path);
   var index = path.lastIndexOf("/");
   if (index >= 0 && path.lastIndexOf(".jpg") > index) {
